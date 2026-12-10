@@ -16,6 +16,12 @@ python3 -m http.server 8000
 
 Abra `http://localhost:8000/` e toque em **JOGAR SOLO**. O jogo continua funcionando contra a IA sem criar uma sala online.
 
+## Arena, cobertura e caminhada da Miku
+
+A arena agora é retangular, com piso de 46 × 36 unidades e limites de movimento de ±20,6 no eixo X e ±15,6 no eixo Z. Há seis pilares e quatro caixas; movimento, IA, projéteis e puxão respeitam as colisões e os limites.
+
+A Miku recebe uma animação procedural ao andar, com balanço, inclinação e oscilação vertical. O GLB não tem esqueleto, então as pernas não articulam. A física do pulo foi mantida.
+
 ## Como jogar X1 online
 
 O modo online usa [Trystero](https://github.com/dmotz/trystero) para sinalização padrão via relés públicos Nostr e conexão direta entre os navegadores por WebRTC. Não exige conta, chave de API nem servidor de jogo próprio. A sinalização usa infraestrutura pública, então sua disponibilidade não é garantida pelo jogo.
@@ -51,6 +57,8 @@ O modo online foi testado com dois contextos Chromium independentes na mesma má
 
 Os controles foram testados em Chromium emulado. Em viewport móvel de 390×844, o personagem continuou se movendo enquanto uma carta era ativada com um segundo dedo; a carta foi consumida uma única vez e não houve exceções JavaScript. Em desktop 1280×800, WASD continuou movendo o personagem enquanto a tecla `2` ativava uma carta, também sem exceções.
 O teste do rival confirmou que o disparo normal e a rajada tripla saem da boca do canhão como projéteis `SphereGeometry` de raio 0,09. A carta Bola de Fogo permanece um efeito separado.
+
+O teste da arena confirmou o piso retangular de 46 × 36, quatro caixas, salto ativo, limite de movimento, colisão de jogador e projétil com as caixas e transformação de caminhada da Miku. Também verificou que a IA permanece dentro dos limites e fora dos obstáculos, sem exceções JavaScript.
 
 O site publicado e o arquivo GLB responderam HTTP 200. Os testes de jogo não foram feitos em celulares físicos nem em redes distintas.
 
