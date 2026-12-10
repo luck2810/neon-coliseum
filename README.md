@@ -1,10 +1,10 @@
 # Neon Coliseum
 
-Jogo FPS 3D de duelo contra uma IA, feito em HTML único com CSS e JavaScript embutidos. O Three.js é carregado por CDN.
+Jogo FPS 3D de duelo contra uma IA, com CSS e JavaScript embutidos no HTML. O Three.js e o GLTFLoader são carregados por CDN. A Hatsune Miku usa o asset externo `hatsune_miku.glb`.
 
 ## Como jogar
 
-Abra `index.html` com conexão à internet. Para usar o Pointer Lock em um navegador, sirva a pasta por HTTP:
+Mantenha `index.html` e `hatsune_miku.glb` na mesma pasta. Com conexão à internet, sirva a pasta por HTTP:
 
 ```bash
 python3 -m http.server 8000
@@ -23,6 +23,10 @@ Depois acesse `http://localhost:8000/`.
 - 1, 2, 3 e 4: usar cartas
 - R: finalizar quando disponível
 
+## Modelo 3D
+
+Hatsune Miku por Tigerar1, no [Sketchfab](https://sketchfab.com/3d-models/hatsune-miku-34f3e7daa4c64c8a8000ae7f90b01ceb). O GLB anexado identifica a licença Sketchfab Standard ([termos](https://sketchfab.com/licenses)), que restringe disponibilizar o asset como arquivo isolado para download ou extração. O repositório permanece privado; confirme os direitos antes de torná-lo público.
+
 ## Estado
 
-Esta versão é single-player contra a IA. Salas online para partidas 1v1 ainda não estão implementadas.
+Esta versão é single-player contra a IA. O modelo recebido não tem esqueleto nem animações, então a personagem acompanha o movimento da IA sem animação de membros. Salas online para partidas 1v1 ainda não estão implementadas.
