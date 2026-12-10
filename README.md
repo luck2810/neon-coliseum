@@ -1,6 +1,10 @@
 # Neon Coliseum
 
-Jogo FPS 3D de duelo em uma página HTML única, com CSS e JavaScript embutidos. O Three.js, o GLTFLoader, o QRCode.js e o Trystero são carregados por CDN. O adversário solo usa o modelo externo `hatsune_miku.glb`.
+Jogo FPS 3D de duelo em uma página HTML única, com CSS e JavaScript embutidos. Three.js, GLTFLoader, QRCode.js e Trystero são carregados por CDN. O modo solo usa o modelo externo `hatsune_miku.glb` como rival.
+
+**Jogue:** [Neon Coliseum no GitHub Pages](https://luck2810.github.io/neon-coliseum/)
+
+**Repositório público:** [luck2810/neon-coliseum](https://github.com/luck2810/neon-coliseum)
 
 ## Como jogar solo
 
@@ -16,13 +20,13 @@ Abra `http://localhost:8000/` e toque em **JOGAR SOLO**. O jogo continua funcion
 
 O modo online usa [Trystero](https://github.com/dmotz/trystero) para sinalização padrão via relés públicos Nostr e conexão direta entre os navegadores por WebRTC. Não exige conta, chave de API nem servidor de jogo próprio. A sinalização usa infraestrutura pública, então sua disponibilidade não é garantida pelo jogo.
 
-Para convidar alguém, publique `index.html` e `hatsune_miku.glb` juntos em um endereço HTTPS acessível pela internet. O host toca em **CRIAR SALA 1V1 ONLINE** e compartilha o link exibido ou o QR code. O host é o Jogador 1 e continua jogando. O adversário abre o convite, toca em **ENTRAR** e joga como Jogador 2. A partida começa quando ele se conecta.
+Para convidar alguém, o host toca em **CRIAR SALA 1V1 ONLINE** e compartilha o link ou QR code. O host é o Jogador 1 e continua jogando. O adversário abre o convite, toca em **ENTRAR** e joga como Jogador 2. A partida começa quando ele se conecta.
 
 O link de `localhost` funciona somente na máquina que está servindo o jogo; não o envie como convite a outro aparelho. Ambos precisam de internet e de uma rede/navegador que permita WebRTC.
 
 ## Controles
 
-No celular, use o analógico virtual à esquerda para andar, arraste a área direita para mirar e toque nos botões para atirar, golpear, pular ou dar dash. As quatro cartas continuam disponíveis na tela. A interface se adapta a retrato e paisagem; é uma versão para navegador, não um APK.
+No celular, use o analógico virtual à esquerda para andar, arraste a área direita para mirar e toque nos botões para atirar, golpear, pular ou dar dash. As quatro cartas ficam na parte inferior. Agora é possível tocar numa carta enquanto mantém o analógico pressionado; a habilidade ativa no início do toque. A interface se adapta a retrato e paisagem. É uma versão para navegador, não um APK.
 
 No computador:
 
@@ -41,8 +45,14 @@ As poses do adversário são sincronizadas por WebRTC. O host publica o estado c
 
 WebRTC pode falhar em redes com NAT, firewall ou bloqueio de UDP. Este projeto não configura servidor TURN. Nesses casos, pode ser necessário adicionar infraestrutura TURN, que pode ter custo. Consulte a [documentação da MDN sobre ICE, STUN e TURN](https://developer.mozilla.org/en-US/docs/Web/API/WebRTC_API/Protocols).
 
-O modo online foi testado com dois contextos Chromium independentes na mesma máquina, pela página servida localmente. Foram confirmados criação e entrada de sala, papéis de host/convidado, dano sincronizado nas duas direções, resultado compartilhado e reinício da rodada. A tela de sala e a partida também foram verificadas em viewport móvel emulado de 390×844, sem overflow e sem exceções JavaScript. O teste não usou dois aparelhos físicos, redes distintas nem uma hospedagem pública HTTPS.
+## Testes
+
+O modo online foi testado com dois contextos Chromium independentes na mesma máquina. Foram confirmados criação e entrada de sala, papéis de host/convidado, dano sincronizado nos dois sentidos, resultado compartilhado e reinício da rodada.
+
+Os controles foram testados em Chromium emulado. Em viewport móvel de 390×844, o personagem continuou se movendo enquanto uma carta era ativada com um segundo dedo; a carta foi consumida uma única vez e não houve exceções JavaScript. Em desktop 1280×800, WASD continuou movendo o personagem enquanto a tecla `2` ativava uma carta, também sem exceções.
+
+O site publicado e o arquivo GLB responderam HTTP 200. Os testes de jogo não foram feitos em celulares físicos nem em redes distintas.
 
 ## Modelo 3D
 
-Hatsune Miku por Tigerar1, no [Sketchfab](https://sketchfab.com/3d-models/hatsune-miku-34f3e7daa4c64c8a8000ae7f90b01ceb). O GLB anexado identifica a licença Sketchfab Standard ([termos](https://sketchfab.com/licenses)), que restringe disponibilizar o asset como arquivo isolado para download ou extração. O repositório permanece privado; confirme os direitos antes de torná-lo público.
+Hatsune Miku por Tigerar1, no [Sketchfab](https://sketchfab.com/3d-models/hatsune-miku-34f3e7daa4c64c8a8000ae7f90b01ceb). O arquivo `hatsune_miku.glb` está incluído com autorização de redistribuição pública confirmada pelo responsável pelo projeto.
