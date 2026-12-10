@@ -1,6 +1,6 @@
 # Neon Coliseum
 
-Jogo FPS 3D de duelo em uma página HTML única, com CSS e JavaScript embutidos. Three.js, GLTFLoader, QRCode.js e Trystero são carregados por CDN. O modo solo usa o modelo externo `hatsune_miku.glb` como rival.
+Jogo FPS 3D de duelo em uma página HTML única, com CSS e JavaScript embutidos. Three.js, GLTFLoader, QRCode.js e Trystero são carregados por CDN. O modelo `hatsune_miku.glb` é o rival no modo solo e também representa o adversário remoto no X1. A Miku usa um canhão compacto preso ao braço; os tiros normais continuam como pequenas esferas.
 
 **Jogue:** [Neon Coliseum no GitHub Pages](https://luck2810.github.io/neon-coliseum/)
 
@@ -50,6 +50,7 @@ WebRTC pode falhar em redes com NAT, firewall ou bloqueio de UDP. Este projeto n
 O modo online foi testado com dois contextos Chromium independentes na mesma máquina. Foram confirmados criação e entrada de sala, papéis de host/convidado, dano sincronizado nos dois sentidos, resultado compartilhado e reinício da rodada.
 
 Os controles foram testados em Chromium emulado. Em viewport móvel de 390×844, o personagem continuou se movendo enquanto uma carta era ativada com um segundo dedo; a carta foi consumida uma única vez e não houve exceções JavaScript. Em desktop 1280×800, WASD continuou movendo o personagem enquanto a tecla `2` ativava uma carta, também sem exceções.
+O teste do rival confirmou que o disparo normal e a rajada tripla saem da boca do canhão como projéteis `SphereGeometry` de raio 0,09. A carta Bola de Fogo permanece um efeito separado.
 
 O site publicado e o arquivo GLB responderam HTTP 200. Os testes de jogo não foram feitos em celulares físicos nem em redes distintas.
 
