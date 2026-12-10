@@ -14,6 +14,10 @@ Depois acesse `http://localhost:8000/`.
 
 ## Controles
 
+No celular, use o analógico virtual à esquerda para andar, arraste a área direita para mirar e toque nos botões para atirar, golpear, pular ou dar dash. As quatro cartas continuam disponíveis na parte inferior. A interface funciona em retrato e paisagem; esta é uma versão web para navegador, não um APK.
+
+No computador:
+
 - WASD: movimentar
 - Espaço: pular
 - Ctrl: correr
