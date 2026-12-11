@@ -32,7 +32,7 @@ O link de `localhost` funciona somente na máquina que está servindo o jogo; n�
 
 ## Controles
 
-No celular, use o analógico virtual à esquerda para andar, arraste a área direita para mirar e toque nos botões para atirar, golpear, pular ou dar dash. As quatro cartas ficam na parte inferior. Agora é possível tocar numa carta enquanto mantém o analógico pressionado; a habilidade ativa no início do toque. A interface se adapta a retrato e paisagem. É uma versão para navegador, não um APK.
+No celular, use o analógico virtual à esquerda para andar, arraste a área direita para mirar e toque nos botões para atirar, golpear, pular ou dar dash. Os controles virtuais aparecem apenas em celulares e tablets compatíveis. Em PC e notebook, o jogo oculta essa camada e mantém as cartas na tela.
 
 No computador:
 
@@ -40,7 +40,9 @@ No computador:
 - Espaço: pular
 - Ctrl: correr
 - Shift: dash
-- Mouse: mirar; clique esquerdo: atirar
+- Mouse: mirar com o cursor capturado e oculto; clique esquerdo: atirar uma vez
+- T: atirar uma vez pelo teclado, útil em touchpads
+- Mouse e T compartilham cadência de 0,22 s. Segurar qualquer um não repete tiros; cada novo disparo exige outro clique ou toque de tecla.
 - E ou F: ataque corpo a corpo
 - 1, 2, 3 e 4: usar cartas
 - R: finalizar quando disponível
@@ -59,6 +61,8 @@ Os controles foram testados em Chromium emulado. Em viewport móvel de 390×844,
 O teste do rival confirmou que o disparo normal e a rajada tripla saem da boca do canhão como projéteis `SphereGeometry` de raio 0,09. A carta Bola de Fogo permanece um efeito separado.
 
 O teste da arena confirmou o piso retangular de 46 × 36, quatro caixas, salto ativo, limite de movimento, colisão de jogador e projétil com as caixas e transformação de caminhada da Miku. Também verificou que a IA permanece dentro dos limites e fora dos obstáculos, sem exceções JavaScript.
+
+O teste de entradas confirmou a captura do cursor e a suavização de mira, disparo pelo `T` e pelo mouse, um projétil por acionamento, cooldown compartilhado mesmo com entradas simultâneas e ausência de repetição ao segurar. Em Chromium, os botões virtuais ficaram ocultos em desktop e laptop touch e visíveis em Android mobile. O GLB da Miku carregou como bot no modo solo.
 
 O site publicado e o arquivo GLB responderam HTTP 200. Os testes de jogo não foram feitos em celulares físicos nem em redes distintas.
 
