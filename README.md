@@ -1,38 +1,43 @@
 # Neon Coliseum
 
-Jogo FPS 3D de duelo em uma página HTML única, com CSS e JavaScript embutidos. Three.js, GLTFLoader, QRCode.js e Trystero são carregados por CDN. O modelo `hatsune_miku.glb` é o rival no modo solo e também representa o adversário remoto no X1. A Miku usa um canhão compacto preso ao braço; os tiros normais continuam como pequenas esferas.
+Neon Coliseum é um duelo FPS 3D em uma página HTML única, com CSS e JavaScript embutidos. Three.js, GLTFLoader, QRCode.js e Trystero são carregados por CDN. Os modelos 3D e retratos ficam como arquivos ao lado da página.
 
 **Jogue:** [Neon Coliseum no GitHub Pages](https://luck2810.github.io/neon-coliseum/)
 
 **Repositório público:** [luck2810/neon-coliseum](https://github.com/luck2810/neon-coliseum)
 
+## Personagens
+
+Antes da partida, escolha entre Hatsune Miku e Kasane Teto. No modo solo, a IA usa automaticamente a personagem que sobrar. No X1, o Jogador 1 escolhe primeiro; o Jogador 2 só pode selecionar a outra. O host valida a escolha antes de iniciar a rodada.
+
+- **Hatsune Miku — Pulso Harmônico:** recupera 18 pontos de vida. Recarga de 18 segundos. Ative com `Q` no PC ou pelo botão **CURAR** no celular.
+- **Kasane Teto — Carga Carmesim:** prepara o próximo tiro para causar 20 de dano em vez de 12. O projétil e o canhão da Teto usam tons vermelhos. Recarga de 12 segundos. Ative com `Q` ou pelo botão **CARGA** no celular.
+
+A caminhada é procedural: os modelos originais não têm esqueleto nem animações embutidas. O jogo aplica balanço, inclinação e oscilação ao grupo visual, mas não articula as pernas.
+
 ## Como jogar solo
 
-Mantenha `index.html` e `hatsune_miku.glb` na mesma pasta. Com internet, sirva a pasta por HTTP:
+Mantenha `index.html`, os dois arquivos GLB e os retratos PNG na mesma pasta. Com internet, sirva a pasta por HTTP:
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Abra `http://localhost:8000/` e toque em **JOGAR SOLO**. O jogo continua funcionando contra a IA sem criar uma sala online.
-
-## Arena, cobertura e caminhada da Miku
-
-A arena agora é retangular, com piso de 46 × 36 unidades e limites de movimento de ±20,6 no eixo X e ±15,6 no eixo Z. Há seis pilares e quatro caixas; movimento, IA, projéteis e puxão respeitam as colisões e os limites.
-
-A Miku recebe uma animação procedural ao andar, com balanço, inclinação e oscilação vertical. O GLB não tem esqueleto, então as pernas não articulam. A física do pulo foi mantida.
+Abra `http://localhost:8000/`, toque em **JOGAR SOLO**, escolha uma personagem e confirme. A IA usa a personagem restante; o modo solo não depende de sala online.
 
 ## Como jogar X1 online
 
-O modo online usa [Trystero](https://github.com/dmotz/trystero) para sinalização padrão via relés públicos Nostr e conexão direta entre os navegadores por WebRTC. Não exige conta, chave de API nem servidor de jogo próprio. A sinalização usa infraestrutura pública, então sua disponibilidade não é garantida pelo jogo.
+O modo online usa [Trystero](https://github.com/dmotz/trystero), com relés públicos Nostr para sinalização e conexão direta entre navegadores por WebRTC. Não exige conta, chave de API nem servidor de jogo próprio. A sinalização depende de infraestrutura pública e sua disponibilidade não é garantida.
 
-Para convidar alguém, o host toca em **CRIAR SALA 1V1 ONLINE** e compartilha o link ou QR code. O host é o Jogador 1 e continua jogando. O adversário abre o convite, toca em **ENTRAR** e joga como Jogador 2. A partida começa quando ele se conecta.
+O host escolhe sua personagem como Jogador 1 antes de criar a sala e continua jogando. Depois de entrar pelo convite, o Jogador 2 escolhe a personagem restante. A sala não inicia até o host confirmar que as escolhas são diferentes. O link e o QR code compartilham o convite.
 
-O link de `localhost` funciona somente na máquina que está servindo o jogo; não o envie como convite a outro aparelho. Ambos precisam de internet e de uma rede/navegador que permita WebRTC.
+Um link de `localhost` funciona só na máquina que serve o jogo; não o envie a outro aparelho. Ambos precisam de internet e de uma rede/navegador que permita WebRTC.
 
-## Controles
+## Combate e controles
 
-No celular, use o analógico virtual à esquerda para andar, arraste a área direita para mirar e toque nos botões para atirar, golpear, pular ou dar dash. Os controles virtuais aparecem apenas em celulares e tablets compatíveis. Em PC e notebook, o jogo oculta essa camada e mantém as cartas na tela.
+Tiros na cabeça causam 1,5× o dano de um tiro no corpo. A colisão usa o segmento percorrido pelo projétil entre frames e testa a hitbox da cabeça antes da hitbox do corpo. Isso reduz tiros que atravessam o alvo em um frame.
+
+No celular, use o analógico virtual à esquerda para andar, arraste a área direita para mirar e toque nos botões para atirar, golpear, pular, dar dash ou usar a habilidade especial. As cartas continuam utilizáveis enquanto outro dedo mantém o joystick pressionado. Os botões touch aparecem em celulares e tablets compatíveis.
 
 No computador:
 
@@ -40,32 +45,33 @@ No computador:
 - Espaço: pular
 - Ctrl: correr
 - Shift: dash
-- Mouse: mirar com o cursor capturado e oculto; clique esquerdo: atirar uma vez
-- T: atirar uma vez pelo teclado, útil em touchpads
-- Mouse e T compartilham cadência de 0,22 s. Segurar qualquer um não repete tiros; cada novo disparo exige outro clique ou toque de tecla.
+- Mouse: mirar com cursor capturado e oculto; clique esquerdo: um tiro
+- `T`: um tiro pelo teclado
+- Mouse e `T` compartilham cooldown de 0,22 s. Segurar os controles não repete o disparo.
+- `Q`: habilidade especial
 - E ou F: ataque corpo a corpo
-- 1, 2, 3 e 4: usar cartas
-- R: finalizar quando disponível
+- `1`, `2`, `3` e `4`: usar cartas
+- `R`: finalizar quando disponível
 
-## Rede, autoridade e limitações
+## Arena e rede
 
-As poses do adversário são sincronizadas por WebRTC. O host publica o estado compartilhado de vida, rodada e resultado. O X1 é voltado a partidas casuais: não há servidor autoritativo contra trapaças, e clientes ainda podem manipular o próprio navegador ou enviar eventos falsos.
+A arena é retangular, com piso de 46 × 36 unidades, seis pilares e quatro caixas de cobertura. Movimento, IA, projéteis e puxão respeitam colisões e limites.
 
-WebRTC pode falhar em redes com NAT, firewall ou bloqueio de UDP. Este projeto não configura servidor TURN. Nesses casos, pode ser necessário adicionar infraestrutura TURN, que pode ter custo. Consulte a [documentação da MDN sobre ICE, STUN e TURN](https://developer.mozilla.org/en-US/docs/Web/API/WebRTC_API/Protocols).
+As poses são sincronizadas por WebRTC. O host publica vida, rodada e resultado compartilhados. O X1 é voltado a partidas casuais: não há servidor autoritativo contra trapaças, e clientes podem manipular o próprio navegador ou enviar eventos falsos.
+
+WebRTC pode falhar em redes com NAT, firewall ou bloqueio de UDP. Este projeto não configura servidor TURN; nesses casos, pode ser necessária infraestrutura adicional. Consulte a [documentação da MDN sobre ICE, STUN e TURN](https://developer.mozilla.org/en-US/docs/Web/API/WebRTC_API/Protocols).
 
 ## Testes
 
-O modo online foi testado com dois contextos Chromium independentes na mesma máquina. Foram confirmados criação e entrada de sala, papéis de host/convidado, dano sincronizado nos dois sentidos, resultado compartilhado e reinício da rodada.
+Testes automatizados em Chromium verificaram a seleção das duas personagens, o carregamento dos GLBs e retratos, a habilidade de cura da Miku, o tiro carregado da Teto e a distinção entre acerto na cabeça e no corpo. O teste de colisão atravessou a hitbox em um único passo de simulação e confirmou o dano crítico.
 
-Os controles foram testados em Chromium emulado. Em viewport móvel de 390×844, o personagem continuou se movendo enquanto uma carta era ativada com um segundo dedo; a carta foi consumida uma única vez e não houve exceções JavaScript. Em desktop 1280×800, WASD continuou movendo o personagem enquanto a tecla `2` ativava uma carta, também sem exceções.
-O teste do rival confirmou que o disparo normal e a rajada tripla saem da boca do canhão como projéteis `SphereGeometry` de raio 0,09. A carta Bola de Fogo permanece um efeito separado.
+Dois contextos Chromium independentes também criaram e entraram em uma sala P2P real. O Jogador 1 escolheu Teto; o Jogador 2 viu Miku disponível e Teto bloqueada. Depois da escolha, ambos entraram na rodada com personagens opostas e estado sincronizado.
 
-O teste da arena confirmou o piso retangular de 46 × 36, quatro caixas, salto ativo, limite de movimento, colisão de jogador e projétil com as caixas e transformação de caminhada da Miku. Também verificou que a IA permanece dentro dos limites e fora dos obstáculos, sem exceções JavaScript.
+Os testes de controles confirmaram movimento enquanto uma carta era usada em multitouch e enquanto uma tecla era pressionada no desktop. Também verificaram Pointer Lock, disparo único, cooldown compartilhado e visibilidade adequada dos controles touch. O modo de jogo e os testes passaram sem exceções JavaScript.
 
-O teste de entradas confirmou a captura do cursor e a suavização de mira, disparo pelo `T` e pelo mouse, um projétil por acionamento, cooldown compartilhado mesmo com entradas simultâneas e ausência de repetição ao segurar. Em Chromium, os botões virtuais ficaram ocultos em desktop e laptop touch e visíveis em Android mobile. O GLB da Miku carregou como bot no modo solo.
+Os testes foram feitos em Chromium emulado, não em celulares físicos nem em redes de internet distintas.
 
-O site publicado e o arquivo GLB responderam HTTP 200. Os testes de jogo não foram feitos em celulares físicos nem em redes distintas.
+## Créditos dos modelos
 
-## Modelo 3D
-
-Hatsune Miku por Tigerar1, no [Sketchfab](https://sketchfab.com/3d-models/hatsune-miku-34f3e7daa4c64c8a8000ae7f90b01ceb). O arquivo `hatsune_miku.glb` está incluído com autorização de redistribuição pública confirmada pelo responsável pelo projeto.
+- Hatsune Miku, modelo de Tigerar1 no [Sketchfab](https://sketchfab.com/3d-models/hatsune-miku-34f3e7daa4c64c8a8000ae7f90b01ceb). A autorização de redistribuição pública foi confirmada pelo responsável pelo projeto.
+- Kasane Teto, modelo de 雨宮レン no [Sketchfab](https://sketchfab.com/3d-models/kasane-teto-3723b5ba26124cc39da03fd9f9b2b128), licenciado sob [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). A atribuição é mantida aqui e o modelo é incluído sob essa licença.
