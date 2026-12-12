@@ -56,7 +56,7 @@ No computador:
 - Shift: dash
 - Mouse: mirar com cursor capturado e oculto; clique esquerdo: um tiro
 - `T`: um tiro pelo teclado
-- Mouse e `T` compartilham cooldown de 0,22 s. Segurar os controles não repete o disparo.
+- Mouse, `T` e botão touch compartilham cooldown de 0,45 s, igual para Miku, Teto e Steve. Segurar os controles não repete o disparo.
 - `Q`: habilidade especial
 - E ou F: ataque corpo a corpo
 - `1`, `2`, `3` e `4`: usar cartas
@@ -74,7 +74,7 @@ WebRTC pode falhar em redes com NAT, firewall ou bloqueio de UDP. Este projeto n
 
 As rotinas de movimentação, IA e colisões reutilizam vetores auxiliares para reduzir alocações temporárias. A HUD evita reescrever texto que não mudou. Quando o jogo está parado, a cena não é renderizada a cada frame. O arco em primeira pessoa adapta escala e posição ao formato da tela, evitando ficar fora do quadro em telas estreitas.
 
-O jogo carrega `kasane_teto_optimized_512.glb`, uma variante derivada do modelo original. As 34 texturas continuam em PNG e mantêm transparência; a maior dimensão caiu de 1024 para 512 pixels. O GLB original `kasane_teto.glb` foi mantido sem alterações. A Miku ativa usa um derivado rigado de 2.101.992 bytes; seu original `hatsune_miku.glb` também permanece intacto. O Steve otimizado ativo tem 186.276 bytes e texturas de até 1024 × 1024 pixels; o GLB original de 1.428.368 bytes permanece preservado. O GLB da flecha copiado para o jogo mantém os 3.116 bytes originais. `steve_portrait.png` tem 512 × 512 pixels.
+O jogo carrega `kasane_teto_optimized_512.glb`, uma variante derivada do modelo original. As 34 texturas continuam em PNG e mantêm transparência; a maior dimensão caiu de 1024 para 512 pixels. O GLB original `kasane_teto.glb` foi mantido sem alterações. A Miku ativa usa um derivado rigado de 2.101.992 bytes; seu original `hatsune_miku.glb` também permanece intacto. O Steve otimizado ativo tem 186.276 bytes e texturas de até 1024 × 1024 pixels; o GLB original de 1.428.368 bytes permanece preservado. No jogo, a altura-alvo do Steve é 2,50 m, aplicada uniformemente para manter as proporções; a hitbox da cabeça acompanha a escala. O GLB da flecha copiado para o jogo mantém os 3.116 bytes originais. `steve_portrait.png` tem 512 × 512 pixels.
 
 | Arquivo Teto | Tamanho | Total de pixels nas texturas |
 |---|---:|---:|
