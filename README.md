@@ -1,6 +1,6 @@
 # Neon Coliseum
 
-Neon Coliseum é um duelo FPS 3D em uma página HTML com CSS e JavaScript embutidos. Three.js, GLTFLoader, QRCode.js e Trystero são carregados por CDN. Os modelos 3D e retratos ficam como arquivos ao lado das páginas.
+Neon Coliseum é um duelo FPS 3D em uma página HTML com CSS e JavaScript embutidos. Three.js, GLTFLoader, QRCode.js e Trystero são carregados por CDN. Os modelos 3D e retratos ficam como arquivos ao lado das páginas; as faixas de música ficam em `assets/audio/`.
 
 **Jogue:** [Neon Coliseum no GitHub Pages](https://luck2810.github.io/neon-coliseum/)
 
@@ -24,7 +24,7 @@ O modelo-base rigado da Miku é [“Miku Hatsune - VOCALOID - RIGGED”](https:/
 
 ## Como jogar solo
 
-Mantenha `index.html`, `miku_vocaloid_animated.glb`, `kasane_teto_optimized_512.glb`, `minecraft_steve_optimized_1024.glb`, `minecraft_arrow.glb` e os retratos PNG na mesma pasta. `duelo-neon.html` é a página alternativa espelhada. Preserve os GLBs originais enviados sem alterações; o jogo usa uma variante otimizada do Steve e uma cópia intacta da flecha.
+Mantenha `index.html`, `miku_vocaloid_animated.glb`, `kasane_teto_optimized_512.glb`, `minecraft_steve_optimized_1024.glb`, `minecraft_arrow.glb` e os retratos PNG na mesma pasta. Mantenha também `assets/audio/menu_theme.mp3` e `assets/audio/battle_theme.mp3`. `duelo-neon.html` é a página alternativa espelhada. Preserve os GLBs originais enviados sem alterações; o jogo usa uma variante otimizada do Steve e uma cópia intacta da flecha.
 
 Com internet, sirva a pasta por HTTP:
 
@@ -44,7 +44,7 @@ Um link de `localhost` funciona só na máquina que serve o jogo; não o envie a
 
 ## Combate e controles
 
-Tiros na cabeça causam 1,5× o dano de um tiro no corpo. A colisão usa o segmento percorrido pelo projétil entre frames e testa a hitbox da cabeça antes da hitbox do corpo. Isso reduz tiros que atravessam o alvo em um frame. O Steve tem cabeça configurada em `headY: 1.89` e raio de `0.29`; a hitbox corporal existente foi preservada. A colisão é calculada pela raiz lógica do rival, independentemente do GLB e da escala do arco ou flecha. O raio de colisão do projétil comum continua em `0.09`; o da bola de fogo continua em `0.18`.
+Tiros na cabeça causam 1,5× o dano de um tiro no corpo. A colisão usa o segmento percorrido pelo projétil entre frames e testa a hitbox da cabeça antes da hitbox do corpo. Isso reduz tiros que atravessam o alvo em um frame. O Steve tem cabeça configurada em `headY: 2.17` e raio de `0.33`; a hitbox corporal existente foi preservada. A colisão é calculada pela raiz lógica do rival, independentemente do GLB e da escala do arco ou flecha. O raio de colisão do projétil comum continua em `0.09`; o da bola de fogo continua em `0.18`.
 
 No celular, use o analógico virtual à esquerda para andar, arraste a área direita para mirar e toque nos botões para atirar, golpear, pular, dar dash ou usar a habilidade especial. As cartas continuam utilizáveis enquanto outro dedo mantém o joystick pressionado. Os botões touch aparecem em celulares e tablets compatíveis.
 
@@ -85,6 +85,8 @@ O jogo carrega `kasane_teto_optimized_512.glb`, uma variante derivada do modelo 
 
 Testes automatizados em Chromium verificaram as três escolhas solo e a seleção X1: três opções para o host e uma opção bloqueada para o convidado após a escolha do host. O GLB da flecha retornou HTTP 200. Um disparo real do Steve e um disparo de teste atingiram o rival; a hitbox continuou causando dano mesmo com o visual do personagem oculto. A emulação touch no perfil 390 × 844 acionou o botão de tiro e criou o projétil. Os testes Chromium passaram sem exceções JavaScript.
 
+Testes de áudio em Chromium desktop e na emulação móvel confirmaram HTTP 200 para os dois arquivos, ausência de reprodução antes do primeiro gesto, troca menu → partida → menu e funcionamento do botão de silêncio.
+
 Testes anteriores em Chromium verificaram a habilidade de cura da Miku, o tiro carregado da Teto e a distinção entre acerto na cabeça e no corpo. O teste de colisão atravessou a hitbox em um único passo de simulação e confirmou o dano crítico. Dois contextos Chromium independentes também criaram e entraram em uma sala P2P real. O Jogador 1 escolheu Teto; o Jogador 2 viu Miku disponível e Teto bloqueada. Depois da escolha, ambos entraram na rodada com personagens opostas e estado sincronizado.
 
 A integração da Miku foi verificada no Chromium emulado: o GLB carregou com 14 meshes skinned e 388 ossos; os clipes `Idle_Breathing`, `Walk` e `Jump` carregaram com 27 canais cada. O ciclo `Walk` alterna as pernas e retorna à pose inicial; a máquina de estados foi exercitada como Idle → Walk → Jump → Idle, mantendo X/Z do modelo visual fixos enquanto a raiz lógica controla o deslocamento. O salto foi simulado no ambiente de teste pela altura do rival, não por uma partida online real entre dois aparelhos.
@@ -95,6 +97,13 @@ Os testes foram feitos em Chromium emulado, não em celulares físicos nem em re
 |---|---:|---:|---:|
 | Desktop, 1280 × 800 | 24,55 | 33,4 ms | 66,7 ms |
 | Celular, 390 × 844, DPR 2 | 53,47 | 16,7 ms | 33,4 ms |
+
+## Música de fundo
+
+O menu usa `assets/audio/menu_theme.mp3` e a partida usa `assets/audio/battle_theme.mp3`. Ambas tocam em loop com volume moderado. Para respeitar o bloqueio de autoplay dos navegadores, a faixa do menu começa após o primeiro toque, clique ou tecla. O botão **SOM ON/OFF**, no canto superior direito, permite silenciar ou reativar a música.
+
+- **Menu:** “Doodle menu like song”, de StumpyStrust, [OpenGameArt](https://opengameart.org/content/doodle-menu-like-song), sob [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
+- **Partida:** “Fast fight / battle music (looped)”, editada por XCVG a partir da composição de Ville Nousiainen, [OpenGameArt](https://opengameart.org/content/fast-fight-battle-music-looped), sob [CC0](https://creativecommons.org/publicdomain/zero/1.0/). A atribuição ao compositor original é opcional; [SoundCloud](https://soundcloud.com/mutkanto).
 
 ## Créditos dos modelos
 
