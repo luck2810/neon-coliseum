@@ -16,7 +16,7 @@ Antes da partida, escolha entre Hatsune Miku, Kasane Teto e Steve. No modo solo,
 
 O Steve usa o GLB rigado enviado. Ele tem 24 juntas, mas não traz clipes de animação: a caminhada usa poses procedurais nas pernas e uma oscilação vertical pequena, sem deslocar o visual para longe da raiz lógica. A tentativa de animar os braços para o disparo foi descartada por deformar o modelo; o disparo usa o recuo do arco e projétil separado. Arco, projéteis e visual não definem a hitbox.
 
-A Miku usa `miku_vocaloid_animated.glb`, derivado separado do modelo rigado enviado, com os clipes esqueléticos `Idle_Breathing`, `Walk` e `Jump`. A caminhada fica em loop in-place: o jogo move apenas a raiz lógica e o modelo visual permanece alinhado ao personagem. A Teto mantém a caminhada procedural.
+A Miku usa `miku_vocaloid_animated.glb`, derivado separado do modelo rigado enviado, com os clipes esqueléticos `Idle_Breathing`, `Walk` e `Jump`. A caminhada fica em loop in-place: o jogo move apenas a raiz lógica e o modelo visual permanece alinhado ao personagem. A Teto ativa usa `kasane_teto_psp_optimized.glb`, derivado do novo modelo rigado enviado: o skin e os 184 ossos são preservados; caminhada in-place e poses de salto/aterrissagem são animadas proceduralmente nos ossos, pois o GLB original não contém clipes. A raiz lógica continua controlando posição e hitbox.
 
 `Jump` é um clipe de 0,72 s reproduzido uma vez quando a Miku remota está no ar. A IA do modo solo não pula atualmente; por isso, o clipe de salto aparece quando o rival humano salta no X1 online. A altura e a colisão continuam sob controle do jogo.
 
@@ -24,7 +24,7 @@ O modelo-base rigado da Miku é [“Miku Hatsune - VOCALOID - RIGGED”](https:/
 
 ## Como jogar solo
 
-Mantenha `index.html`, `miku_vocaloid_animated.glb`, `kasane_teto_optimized_512.glb`, `minecraft_steve_optimized_1024.glb`, `minecraft_arrow.glb` e os retratos PNG na mesma pasta. Mantenha também `assets/audio/menu_theme.mp3` e `assets/audio/battle_theme.mp3`. `duelo-neon.html` é a página alternativa espelhada. Preserve os GLBs originais enviados sem alterações; o jogo usa uma variante otimizada do Steve e uma cópia intacta da flecha.
+Mantenha `index.html`, `duelo-neon.html`, `arena.js`, `miku_vocaloid_animated.glb`, `kasane_teto_psp_optimized.glb`, `minecraft_steve_optimized_1024.glb`, `minecraft_arrow.glb` e os retratos PNG na mesma pasta. Mantenha também `assets/audio/menu_theme.mp3` e `assets/audio/battle_theme.mp3`. `duelo-neon.html` é a página alternativa espelhada de `index.html`. Preserve os GLBs originais enviados sem alterações; a variante anterior `kasane_teto_optimized_512.glb` continua preservada, mas o jogo agora carrega a Teto rigada.
 
 Com internet, sirva a pasta por HTTP:
 
@@ -64,7 +64,9 @@ No computador:
 
 ## Arena e rede
 
-A arena é retangular, com piso de 46 × 36 unidades, seis pilares e quatro caixas de cobertura. Movimento, IA, projéteis e puxão respeitam colisões e limites.
+A arena é um octógono fechado de aproximadamente 34 × 44 unidades, simétrico e dividido em ciano à esquerda e magenta à direita. As bases luminosas ficam nas extremidades laterais; o centro tem anéis de energia, raios e partículas. Há quatro conjuntos grandes de rocha/cristais integrados a pilares, quatro coberturas menores, barreiras energéticas e caixas metálicas escaláveis. Piso, circuitos, grades de parede, painéis equalizadores, holofotes e materiais emissivos compõem o visual; bloom é opcional e tem fallback para renderização direta.
+
+Movimento, IA, tiros, puxões e limites do octógono consultam os mesmos colisores para paredes, rochas, pilares, barreiras e caixas. O jogador pode saltar e pousar no topo das caixas, caminhar sobre elas e descer; rochas e barreiras não são plataformas. No modo solo, os lutadores surgem em lados opostos voltados um para o outro; no X1, host e convidado usam as mesmas bases esquerda/direita.
 
 As poses são sincronizadas por WebRTC. O host publica vida, rodada e resultado compartilhados. O X1 é voltado a partidas casuais: não há servidor autoritativo contra trapaças, e clientes podem manipular o próprio navegador ou enviar eventos falsos.
 
@@ -72,14 +74,16 @@ WebRTC pode falhar em redes com NAT, firewall ou bloqueio de UDP. Este projeto n
 
 ## Otimizações para PC e celular
 
-As rotinas de movimentação, IA e colisões reutilizam vetores auxiliares para reduzir alocações temporárias. A HUD evita reescrever texto que não mudou. Quando o jogo está parado, a cena não é renderizada a cada frame. O arco em primeira pessoa adapta escala e posição ao formato da tela, evitando ficar fora do quadro em telas estreitas.
+As rotinas de movimentação, IA e colisões reutilizam vetores auxiliares para reduzir alocações temporárias. A HUD evita reescrever texto que não mudou. Quando o jogo está parado, a cena não é renderizada a cada frame. O arco em primeira pessoa adapta escala e posição ao formato da tela, evitando ficar fora do quadro em telas estreitas. O bloom usa resolução reduzida e segue o ajuste adaptativo de escala; se os scripts de pós-processamento não carregarem, o jogo continua renderizando sem bloom.
 
-O jogo carrega `kasane_teto_optimized_512.glb`, uma variante derivada do modelo original. As 34 texturas continuam em PNG e mantêm transparência; a maior dimensão caiu de 1024 para 512 pixels. O GLB original `kasane_teto.glb` foi mantido sem alterações. A Miku ativa usa um derivado rigado de 2.101.992 bytes; seu original `hatsune_miku.glb` também permanece intacto. O Steve otimizado ativo tem 186.276 bytes e texturas de até 1024 × 1024 pixels; o GLB original de 1.428.368 bytes permanece preservado. No jogo, a altura-alvo do Steve é 2,50 m, aplicada uniformemente para manter as proporções; a hitbox da cabeça acompanha a escala. O GLB da flecha copiado para o jogo mantém os 3.116 bytes originais. `steve_portrait.png` tem 512 × 512 pixels.
+O GLB rigado enviado da Teto foi mantido intacto. A cópia ativa usa Meshopt e quantização geométrica: caiu de 366.336 para 264.732 bytes (redução de 27,7%), mantendo as 184 juntas, os pesos de skin e as três texturas PNG de 128 × 256, 128 × 256 e 256 × 256. O modelo enviado não incluía animações; os ciclos são criados no runtime. A variante anterior `kasane_teto_optimized_512.glb` também permanece no projeto, sem ser carregada pela página. A Miku ativa usa um derivado rigado de 2.101.992 bytes; seu original `hatsune_miku.glb` também permanece intacto. O Steve otimizado ativo tem 186.276 bytes e texturas de até 1024 × 1024 pixels; o GLB original de 1.428.368 bytes permanece preservado. No jogo, a altura-alvo do Steve é 2,50 m, aplicada uniformemente para manter as proporções; a hitbox da cabeça acompanha a escala. O GLB da flecha copiado para o jogo mantém os 3.116 bytes originais. `steve_portrait.png` tem 512 × 512 pixels.
 
 | Arquivo Teto | Tamanho | Total de pixels nas texturas |
 |---|---:|---:|
+| `kasane_teto_psp_with_bones.glb` original enviado | 366.336 bytes | 131.072 |
+| `kasane_teto_psp_optimized.glb` ativo no jogo | 264.732 bytes | 131.072 |
 | `kasane_teto.glb` original | 8,47 MB | 12.312.576 |
-| `kasane_teto_optimized_512.glb` ativo no jogo | 4,76 MB | 4.448.256 |
+| `kasane_teto_optimized_512.glb` variante anterior preservada | 4,76 MB | 4.448.256 |
 
 ## Testes
 
@@ -90,6 +94,8 @@ Testes de áudio em Chromium desktop e na emulação móvel confirmaram HTTP 200
 Testes anteriores em Chromium verificaram a habilidade de cura da Miku, o tiro carregado da Teto e a distinção entre acerto na cabeça e no corpo. O teste de colisão atravessou a hitbox em um único passo de simulação e confirmou o dano crítico. Dois contextos Chromium independentes também criaram e entraram em uma sala P2P real. O Jogador 1 escolheu Teto; o Jogador 2 viu Miku disponível e Teto bloqueada. Depois da escolha, ambos entraram na rodada com personagens opostas e estado sincronizado.
 
 A integração da Miku foi verificada no Chromium emulado: o GLB carregou com 14 meshes skinned e 388 ossos; os clipes `Idle_Breathing`, `Walk` e `Jump` carregaram com 27 canais cada. O ciclo `Walk` alterna as pernas e retorna à pose inicial; a máquina de estados foi exercitada como Idle → Walk → Jump → Idle, mantendo X/Z do modelo visual fixos enquanto a raiz lógica controla o deslocamento. O salto foi simulado no ambiente de teste pela altura do rival, não por uma partida online real entre dois aparelhos.
+
+Nesta revisão, Chromium confirmou HTTP 200, carregamento de Three.js, bloom e decoder Meshopt; os checks cobriram spawns livres, limites chanfrados, passagem central, bloqueio de movimento e de tiros por paredes, rochas, barreiras e caixas, além de pouso/caminhada no topo da caixa. O arranjo reportou quatro conjuntos grandes, quatro coberturas menores, 48 colisores de rocha/pilar, oito caixas/barreiras e oito paredes. A Teto ativa carregou o GLB otimizado com 184 ossos, encontrou os 21 alvos de pose e apresentou mudanças de quaternion nos testes de caminhada e salto. No Chromium desktop e emulado a 390 × 844 com touch, não houve exceções JavaScript nem recursos com falha; a emulação móvel também confirmou o renderer e o bloom ativos. A captura limpa da planta está em `arena-preview.png`.
 
 Os testes foram feitos em Chromium emulado, não em celulares físicos nem em redes de internet distintas. O benchmark existente também foi feito no sandbox e não comprova desempenho em dispositivos reais; suas médias variam entre execuções.
 
@@ -109,6 +115,7 @@ O menu usa `assets/audio/menu_theme.mp3` e a partida usa `assets/audio/battle_th
 
 - Hatsune Miku, modelo de Tigerar1 no [Sketchfab](https://sketchfab.com/3d-models/hatsune-miku-34f3e7daa4c64c8a8000ae7f90b01ceb). A autorização de redistribuição pública foi confirmada pelo responsável pelo projeto.
 - Kasane Teto, modelo de 雨宮レン no [Sketchfab](https://sketchfab.com/3d-models/kasane-teto-3723b5ba26124cc39da03fd9f9b2b128), licenciado sob [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). A atribuição é mantida aqui e o modelo é incluído sob essa licença.
+- “Kasane Teto PSP (With Bones)”, de [zHairezt](https://sketchfab.com/zHairezt), [modelo no Sketchfab](https://sketchfab.com/3d-models/kasane-teto-psp-with-bones-6aefc70c7ee24fe394840d3df73b33a7), sob [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). O GLB original enviado foi preservado; a cópia ativa foi quantizada/comprimida com Meshopt e recebeu animações procedurais in-place no jogo.
 - Steve rigado, por Bully Magraptor ([irex6510](https://sketchfab.com/irex6510)), [Minecraft Steve Rigged](https://sketchfab.com/3d-models/minecraft-steve-rigged-fbe1d1fab86d47b09171608103af3b2d), sob [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Foi usada uma variante otimizada para o jogo; o original enviado foi preservado.
 - Flecha 3D, por None_Yaroslav, [Minecraft Arrow](https://sketchfab.com/3d-models/minecraft-arrow-aca5c0135bc744bc96eba96f7e3a2c99), sob [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). A cópia ativa não altera o GLB original; a textura simples é criada no runtime.
 
