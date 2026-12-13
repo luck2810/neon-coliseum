@@ -35,6 +35,33 @@
     ]);
     const rockDummy = new THREE.Object3D();
     const crystalDummy = new THREE.Object3D();
+    const hitLocalFrom = { x: 0, y: 0, z: 0 };
+    const hitLocalTo = { x: 0, y: 0, z: 0 };
+    // Static arena pieces keep their own transforms/materials but share identical immutable geometry buffers.
+    const geometryCache = new Map();
+    const edgeGeometryCache = new WeakMap();
+    function cachedGeometry(type, parameters, create) {
+      const key = type + ':' + parameters.map(String).join(',');
+      let geometry = geometryCache.get(key);
+      if (!geometry) {
+        geometry = create();
+        geometryCache.set(key, geometry);
+      }
+      return geometry;
+    }
+    function boxGeometry(...parameters) { return cachedGeometry('box', parameters, () => new THREE.BoxGeometry(...parameters)); }
+    function cylinderGeometry(...parameters) { return cachedGeometry('cylinder', parameters, () => new THREE.CylinderGeometry(...parameters)); }
+    function torusGeometry(...parameters) { return cachedGeometry('torus', parameters, () => new THREE.TorusGeometry(...parameters)); }
+    function coneGeometry(...parameters) { return cachedGeometry('cone', parameters, () => new THREE.ConeGeometry(...parameters)); }
+    function octahedronGeometry(...parameters) { return cachedGeometry('octahedron', parameters, () => new THREE.OctahedronGeometry(...parameters)); }
+    function edgesGeometry(source) {
+      let geometry = edgeGeometryCache.get(source);
+      if (!geometry) {
+        geometry = new THREE.EdgesGeometry(source);
+        edgeGeometryCache.set(source, geometry);
+      }
+      return geometry;
+    }
 
     const edgePoints = [
       [-halfX + cut, -halfZ], [halfX - cut, -halfZ],
@@ -62,7 +89,7 @@
 
     function ringGeometry(radius, tube, color, opacity, start, arc) {
       const mesh = new THREE.Mesh(
-        new THREE.TorusGeometry(radius, tube, 5, 64, arc === undefined ? Math.PI * 2 : arc),
+        torusGeometry(radius, tube, 5, 64, arc === undefined ? Math.PI * 2 : arc),
         new THREE.MeshBasicMaterial({
           color,
           transparent: opacity < 1,
@@ -152,10 +179,10 @@
       });
       const trimMaterial = mat(0x6d819a, 0.22, 0.42, 0.7);
       const grilleMaterial = mat(0x8799ad, 0.08, 0.5, 0.72);
-      const grilleBar = new THREE.BoxGeometry(0.075, 2.05, 0.09);
+      const grilleBar = boxGeometry(0.075, 2.05, 0.09);
       const grille = new THREE.InstancedMesh(grilleBar, grilleMaterial, edgePoints.length * 8);
       grille.instanceMatrix.setUsage(THREE.StaticDrawUsage);
-      const equalizerGeometry = new THREE.BoxGeometry(1, 1, 1);
+      const equalizerGeometry = boxGeometry(1, 1, 1);
       const equalizerMaterial = new THREE.MeshStandardMaterial({
         color: 0xffffff,
         emissive: 0xffffff,
@@ -184,20 +211,20 @@
         const rot = Math.atan2(-uz, ux);
         const cx = (a[0] + b[0]) * 0.5;
         const cz = (a[1] + b[1]) * 0.5;
-        const core = new THREE.Mesh(new THREE.BoxGeometry(length + 0.12, wallHeight, wallDepth), wallMaterial);
+        const core = new THREE.Mesh(boxGeometry(length + 0.12, wallHeight, wallDepth), wallMaterial);
         core.position.set(cx, wallHeight * 0.5, cz);
         core.rotation.y = rot;
         scene.add(core);
-        const base = new THREE.Mesh(new THREE.BoxGeometry(length + 0.2, 0.34, wallDepth + 0.16), trimMaterial);
+        const base = new THREE.Mesh(boxGeometry(length + 0.2, 0.34, wallDepth + 0.16), trimMaterial);
         base.position.set(cx, 0.17, cz);
         base.rotation.y = rot;
         scene.add(base);
-        const top = new THREE.Mesh(new THREE.BoxGeometry(length + 0.22, 0.24, wallDepth + 0.2), trimMaterial);
+        const top = new THREE.Mesh(boxGeometry(length + 0.22, 0.24, wallDepth + 0.2), trimMaterial);
         top.position.set(cx, wallHeight + 0.02, cz);
         top.rotation.y = rot;
         scene.add(top);
         const accentMaterial = mat((i === 0 || i === 1 || i === 7) ? CYAN : (i === 3 || i === 4 || i === 5) ? PINK : VIOLET, 1.4, 0.28, 0.4);
-        const accent = new THREE.Mesh(new THREE.BoxGeometry(length * 0.88, 0.075, 0.035), accentMaterial);
+        const accent = new THREE.Mesh(boxGeometry(length * 0.88, 0.075, 0.035), accentMaterial);
         accent.position.set(cx, 4.58, cz);
         accent.rotation.y = rot;
         scene.add(accent);
@@ -243,7 +270,7 @@
       if (grille.instanceColor) grille.instanceColor.needsUpdate = true;
       scene.add(grille, equalizer);
 
-      const cornerPostGeometry = new THREE.CylinderGeometry(0.22, 0.27, wallHeight + 0.2, 8);
+      const cornerPostGeometry = cylinderGeometry(0.22, 0.27, wallHeight + 0.2, 8);
       const cornerPosts = new THREE.InstancedMesh(cornerPostGeometry, trimMaterial, edgePoints.length);
       for (let i = 0; i < edgePoints.length; i++) {
         dummy.position.set(edgePoints[i][0], wallHeight * 0.5, edgePoints[i][1]);
@@ -263,11 +290,11 @@
         for (const sz of [-1, 1]) {
           const x = sx * 14.2;
           const z = sz * 18.2;
-          const housing = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.32, 0.86), fixture);
+          const housing = new THREE.Mesh(boxGeometry(1.25, 0.32, 0.86), fixture);
           housing.position.set(x, 4.85, z);
           housing.rotation.y = sx * sz * 0.24;
           scene.add(housing);
-          const lens = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.055, 0.56), lenses[sx > 0 ? 1 : 0]);
+          const lens = new THREE.Mesh(boxGeometry(0.88, 0.055, 0.56), lenses[sx > 0 ? 1 : 0]);
           lens.position.set(x, 4.66, z);
           scene.add(lens);
           const light = new THREE.PointLight(color, 0.75, 15, 2);
@@ -281,7 +308,7 @@
             side: THREE.DoubleSide,
             depthWrite: false
           });
-          const beam = new THREE.Mesh(new THREE.ConeGeometry(1.8, 5.8, 8, 1, true), beamMaterial);
+          const beam = new THREE.Mesh(coneGeometry(1.8, 5.8, 8, 1, true), beamMaterial);
           beam.position.set(x * 0.63, 2.05, z * 0.63);
           beam.rotation.x = Math.PI;
           beam.rotation.z = Math.atan2(x * 0.12, z * 0.12);
@@ -338,16 +365,16 @@
       }
 
       if (large) {
-        const base = new THREE.Mesh(new THREE.CylinderGeometry(1.28, 1.48, 0.42, 12), mat(0x27364d, 0.16, 0.58, 0.7));
+        const base = new THREE.Mesh(cylinderGeometry(1.28, 1.48, 0.42, 12), mat(0x27364d, 0.16, 0.58, 0.7));
         base.position.y = 0.2;
         group.add(base);
-        const column = new THREE.Mesh(new THREE.CylinderGeometry(0.94, 1.08, 3.15, 12), mat(0x3d526e, 0.18, 0.48, 0.68));
+        const column = new THREE.Mesh(cylinderGeometry(0.94, 1.08, 3.15, 12), mat(0x3d526e, 0.18, 0.48, 0.68));
         column.position.y = 1.82;
         group.add(column);
-        const crown = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.2, 12), mat(0x75859a, 0.34, 0.42, 0.62));
+        const crown = new THREE.Mesh(cylinderGeometry(1.1, 1.1, 0.2, 12), mat(0x75859a, 0.34, 0.42, 0.62));
         crown.position.y = 3.48;
         group.add(crown);
-        const band = new THREE.Mesh(new THREE.TorusGeometry(0.98, 0.055, 5, 20), mat(color, 1.45, 0.22, 0.4));
+        const band = new THREE.Mesh(torusGeometry(0.98, 0.055, 5, 20), mat(color, 1.45, 0.22, 0.4));
         band.rotation.x = Math.PI / 2;
         band.position.y = 2.62;
         group.add(band);
@@ -395,7 +422,7 @@
     function addBarrier(x, z, width, depth, color) {
       const height = 1.58;
       const group = new THREE.Group();
-      const base = new THREE.Mesh(new THREE.BoxGeometry(width + 0.16, 0.24, depth + 0.18), mat(0x26354a, 0.16, 0.5, 0.62));
+      const base = new THREE.Mesh(boxGeometry(width + 0.16, 0.24, depth + 0.18), mat(0x26354a, 0.16, 0.5, 0.62));
       base.position.y = 0.12;
       group.add(base);
       const fieldMaterial = new THREE.MeshStandardMaterial({
@@ -410,14 +437,14 @@
         side: THREE.DoubleSide,
         blending: THREE.AdditiveBlending
       });
-      const field = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), fieldMaterial);
+      const field = new THREE.Mesh(boxGeometry(width, height, depth), fieldMaterial);
       field.position.y = height * 0.5 + 0.18;
       group.add(field);
-      const top = new THREE.Mesh(new THREE.BoxGeometry(width + 0.12, 0.09, depth + 0.16), mat(color, 1.65, 0.24, 0.28));
+      const top = new THREE.Mesh(boxGeometry(width + 0.12, 0.09, depth + 0.16), mat(color, 1.65, 0.24, 0.28));
       top.position.y = height + 0.22;
       group.add(top);
       const edgeMat = new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.9 });
-      const outline = new THREE.LineSegments(new THREE.EdgesGeometry(field.geometry), edgeMat);
+      const outline = new THREE.LineSegments(edgesGeometry(field.geometry), edgeMat);
       outline.position.y = field.position.y;
       group.add(outline);
       group.position.set(x, 0, z);
@@ -430,7 +457,7 @@
 
     function addCrate(x, z, width, depth, height) {
       const group = new THREE.Group();
-      const bodyGeometry = new THREE.BoxGeometry(width, height, depth);
+      const bodyGeometry = boxGeometry(width, height, depth);
       const body = new THREE.Mesh(bodyGeometry, new THREE.MeshStandardMaterial({
         color: 0x3b4c64,
         map: panelTexture,
@@ -439,13 +466,13 @@
       }));
       body.position.y = height * 0.5;
       group.add(body);
-      const cap = new THREE.Mesh(new THREE.BoxGeometry(width + 0.12, 0.12, depth + 0.12), mat(0x71839b, 0.22, 0.42, 0.68));
+      const cap = new THREE.Mesh(boxGeometry(width + 0.12, 0.12, depth + 0.12), mat(0x71839b, 0.22, 0.42, 0.68));
       cap.position.y = height + 0.06;
       group.add(cap);
-      const seam = new THREE.LineSegments(new THREE.EdgesGeometry(bodyGeometry), new THREE.LineBasicMaterial({ color: 0x57eaf7, transparent: true, opacity: 0.55 }));
+      const seam = new THREE.LineSegments(edgesGeometry(bodyGeometry), new THREE.LineBasicMaterial({ color: 0x57eaf7, transparent: true, opacity: 0.55 }));
       seam.position.y = height * 0.5;
       group.add(seam);
-      const latch = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.3, 0.035), mat(0x7ff7ff, 0.8, 0.26, 0.42));
+      const latch = new THREE.Mesh(boxGeometry(0.16, 0.3, 0.035), mat(0x7ff7ff, 0.8, 0.26, 0.42));
       latch.position.set(0, height * 0.53, depth * 0.5 + 0.022);
       group.add(latch);
       group.position.set(x, 0, z);
@@ -458,22 +485,22 @@
 
     function addSpawnPad(x, color) {
       const padMaterial = mat(0x24344b, 0.18, 0.5, 0.72);
-      const base = new THREE.Mesh(new THREE.CylinderGeometry(2.18, 2.28, 0.26, 32), padMaterial);
+      const base = new THREE.Mesh(cylinderGeometry(2.18, 2.28, 0.26, 32), padMaterial);
       base.position.set(x, 0.02, 0);
       scene.add(base);
-      const inner = new THREE.Mesh(new THREE.CylinderGeometry(1.38, 1.38, 0.035, 32), mat(color, 0.9, 0.26, 0.3, 0.74));
+      const inner = new THREE.Mesh(cylinderGeometry(1.38, 1.38, 0.035, 32), mat(color, 0.9, 0.26, 0.3, 0.74));
       inner.position.set(x, 0.17, 0);
       scene.add(inner);
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(2.28, 0.09, 6, 48), mat(color, 1.85, 0.2, 0.34));
+      const ring = new THREE.Mesh(torusGeometry(2.28, 0.09, 6, 48), mat(color, 1.85, 0.2, 0.34));
       ring.rotation.x = Math.PI / 2;
       ring.position.set(x, 0.19, 0);
       scene.add(ring);
-      const innerRing = new THREE.Mesh(new THREE.TorusGeometry(1.42, 0.035, 4, 36), mat(color, 1.3, 0.22, 0.3));
+      const innerRing = new THREE.Mesh(torusGeometry(1.42, 0.035, 4, 36), mat(color, 1.3, 0.22, 0.3));
       innerRing.rotation.x = Math.PI / 2;
       innerRing.position.set(x, 0.195, 0);
       scene.add(innerRing);
       for (let i = 0; i < 4; i++) {
-        const marker = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.045, 0.08), mat(color, 1.5, 0.2, 0.3));
+        const marker = new THREE.Mesh(boxGeometry(0.55, 0.045, 0.08), mat(color, 1.5, 0.2, 0.3));
         const a = i * Math.PI / 2;
         marker.position.set(x + Math.cos(a) * 1.8, 0.19, Math.sin(a) * 1.8);
         marker.rotation.y = -a;
@@ -484,22 +511,22 @@
     function buildEnergyCore() {
       const core = new THREE.Group();
       scene.add(core);
-      const leftHalf = new THREE.Mesh(new THREE.TorusGeometry(2.25, 0.075, 6, 48, Math.PI), mat(CYAN, 1.8, 0.2, 0.35));
+      const leftHalf = new THREE.Mesh(torusGeometry(2.25, 0.075, 6, 48, Math.PI), mat(CYAN, 1.8, 0.2, 0.35));
       leftHalf.rotation.set(-Math.PI / 2, 0, Math.PI / 2);
       leftHalf.position.y = 0.06;
       core.add(leftHalf);
-      const rightHalf = new THREE.Mesh(new THREE.TorusGeometry(2.25, 0.075, 6, 48, Math.PI), mat(PINK, 1.8, 0.2, 0.35));
+      const rightHalf = new THREE.Mesh(torusGeometry(2.25, 0.075, 6, 48, Math.PI), mat(PINK, 1.8, 0.2, 0.35));
       rightHalf.rotation.set(-Math.PI / 2, 0, -Math.PI / 2);
       rightHalf.position.y = 0.06;
       core.add(rightHalf);
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(2.85, 0.035, 4, 64), mat(VIOLET, 0.9, 0.22, 0.3));
+      const ring = new THREE.Mesh(torusGeometry(2.85, 0.035, 4, 64), mat(VIOLET, 0.9, 0.22, 0.3));
       ring.rotation.x = -Math.PI / 2;
       ring.position.y = 0.045;
       core.add(ring);
-      const disk = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.54, 0.08, 24), mat(0x5434a7, 1.1, 0.25, 0.35, 0.86));
+      const disk = new THREE.Mesh(cylinderGeometry(0.54, 0.54, 0.08, 24), mat(0x5434a7, 1.1, 0.25, 0.35, 0.86));
       disk.position.y = 0.025;
       core.add(disk);
-      const jewel = new THREE.Mesh(new THREE.OctahedronGeometry(0.36, 0), mat(0xe9dbff, 1.65, 0.18, 0.28));
+      const jewel = new THREE.Mesh(octahedronGeometry(0.36, 0), mat(0xe9dbff, 1.65, 0.18, 0.28));
       jewel.position.y = 0.42;
       core.add(jewel);
       const rays = [];
@@ -666,15 +693,16 @@
 
     function firstHitT(from, to, radius) {
       const r = radius || 0;
+      const dx = to.x - from.x;
+      const dy = to.y - from.y;
+      const dz = to.z - from.z;
+      const lenSq = dx * dx + dz * dz;
       let best = Infinity;
       for (const p of pillars) {
-        const dx = to.x - from.x;
-        const dz = to.z - from.z;
-        const lenSq = dx * dx + dz * dz;
         const t = lenSq > 1e-9 ? Math.max(0, Math.min(1, ((p.x - from.x) * dx + (p.z - from.z) * dz) / lenSq)) : 0;
         const x = from.x + dx * t;
         const z = from.z + dz * t;
-        const y = from.y + (to.y - from.y) * t;
+        const y = from.y + dy * t;
         if ((x - p.x) ** 2 + (z - p.z) ** 2 < (p.r * 0.88 + r) ** 2 && y < p.h + r) best = Math.min(best, t);
       }
       for (const b of coverBoxes) {
@@ -685,15 +713,18 @@
         ));
       }
       for (const w of wallColliders) {
-        const toLocal = (p) => {
-          const dx = p.x - w.x;
-          const dz = p.z - w.z;
-          return { x: dx * w.ux + dz * w.uz, y: p.y, z: dx * w.nx + dz * w.nz };
-        };
-        const a = toLocal(from);
-        const b = toLocal(to);
+        const fromDx = from.x - w.x;
+        const fromDz = from.z - w.z;
+        const toDx = to.x - w.x;
+        const toDz = to.z - w.z;
+        hitLocalFrom.x = fromDx * w.ux + fromDz * w.uz;
+        hitLocalFrom.y = from.y;
+        hitLocalFrom.z = fromDx * w.nx + fromDz * w.nz;
+        hitLocalTo.x = toDx * w.ux + toDz * w.uz;
+        hitLocalTo.y = to.y;
+        hitLocalTo.z = toDx * w.nx + toDz * w.nz;
         best = Math.min(best, segmentBoxT(
-          a, b,
+          hitLocalFrom, hitLocalTo,
           -w.length * 0.5 - r, -r, -w.thickness * 0.5 - r,
           w.length * 0.5 + r, w.h + r, w.thickness * 0.5 + r
         ));
