@@ -14,8 +14,6 @@
     const coverBoxes = [];
     const coverTargets = [];
     const wallColliders = [];
-    const effectObjects = [];
-    const sparkSeeds = [];
     const rockGeo = new THREE.DodecahedronGeometry(1, 0);
     const crystalGeo = new THREE.OctahedronGeometry(0.48, 0);
     const rockMaterials = [
@@ -53,7 +51,6 @@
     function cylinderGeometry(...parameters) { return cachedGeometry('cylinder', parameters, () => new THREE.CylinderGeometry(...parameters)); }
     function torusGeometry(...parameters) { return cachedGeometry('torus', parameters, () => new THREE.TorusGeometry(...parameters)); }
     function coneGeometry(...parameters) { return cachedGeometry('cone', parameters, () => new THREE.ConeGeometry(...parameters)); }
-    function octahedronGeometry(...parameters) { return cachedGeometry('octahedron', parameters, () => new THREE.OctahedronGeometry(...parameters)); }
     function edgesGeometry(source) {
       let geometry = edgeGeometryCache.get(source);
       if (!geometry) {
@@ -526,48 +523,6 @@
       const disk = new THREE.Mesh(cylinderGeometry(0.54, 0.54, 0.08, 24), mat(0x5434a7, 1.1, 0.25, 0.35, 0.86));
       disk.position.y = 0.025;
       core.add(disk);
-      const jewel = new THREE.Mesh(octahedronGeometry(0.36, 0), mat(0xe9dbff, 1.65, 0.18, 0.28));
-      jewel.position.y = 0.42;
-      core.add(jewel);
-      const rays = [];
-      for (let i = 0; i < 16; i++) {
-        const a = (i / 16) * Math.PI * 2;
-        const r0 = 0.78 + (i % 3) * 0.18;
-        const r1 = 1.18 + (i % 4) * 0.2;
-        const color = Math.cos(a) < 0 ? CYAN : PINK;
-        rays.push({ a, r0, r1, mesh: null });
-        const line = new THREE.Line(
-          new THREE.BufferGeometry().setFromPoints([
-            new THREE.Vector3(Math.cos(a) * r0, 0.09, Math.sin(a) * r0),
-            new THREE.Vector3(Math.cos(a + 0.04) * r1, 0.1, Math.sin(a + 0.04) * r1)
-          ]),
-          new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.88, blending: THREE.AdditiveBlending })
-        );
-        core.add(line);
-        rays[rays.length - 1].mesh = line;
-      }
-      const pointCount = 28;
-      const particleGeometry = new THREE.BufferGeometry();
-      const particlePositions = new Float32Array(pointCount * 3);
-      for (let i = 0; i < pointCount; i++) {
-        const a = (i / pointCount) * Math.PI * 2;
-        const r = 0.72 + ((i * 7) % 11) * 0.12;
-        sparkSeeds.push({ a, r, phase: i * 0.81, direction: i % 2 ? 1 : -1 });
-        particlePositions[i * 3] = Math.cos(a) * r;
-        particlePositions[i * 3 + 1] = 0.16;
-        particlePositions[i * 3 + 2] = Math.sin(a) * r;
-      }
-      particleGeometry.setAttribute('position', new THREE.BufferAttribute(particlePositions, 3).setUsage(THREE.DynamicDrawUsage));
-      const sparks = new THREE.Points(particleGeometry, new THREE.PointsMaterial({
-        color: 0xe4d8ff,
-        size: 0.15,
-        transparent: true,
-        opacity: 0.92,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false
-      }));
-      core.add(sparks);
-      effectObjects.push({ core, ring, jewel, sparks, rays });
     }
 
     buildFloor();
@@ -732,33 +687,19 @@
       return best;
     }
 
-    function landingHeight(x, z, previousY, nextY) {
+    function landingHeight(x, z, previousY, nextY, startX = x, startZ = z) {
       let height = 0;
       for (const b of coverBoxes) {
-        if (!b.climbable) continue;
-        const inside = Math.abs(x - b.x) <= b.w * 0.5 - 0.08 && Math.abs(z - b.z) <= b.d * 0.5 - 0.08;
-        if (inside && previousY >= b.h - 0.08 && nextY <= b.h && b.h > height) height = b.h;
+        if (!b.climbable || previousY < b.h - 0.08 || nextY > b.h) continue;
+        const fraction = previousY > nextY ? Math.max(0, Math.min(1, (previousY - b.h) / (previousY - nextY))) : 0;
+        const crossingX = startX + (x - startX) * fraction;
+        const crossingZ = startZ + (z - startZ) * fraction;
+        const inside = Math.abs(crossingX - b.x) <= b.w * 0.5 - 0.08 && Math.abs(crossingZ - b.z) <= b.d * 0.5 - 0.08;
+        if (inside && b.h > height) height = b.h;
       }
       return height;
     }
 
-    function update(dt, now) {
-      const time = (now || 0) * 0.001;
-      for (const effect of effectObjects) {
-        effect.core.rotation.y = Math.sin(time * 0.3) * 0.018;
-        effect.ring.rotation.z = time * 0.14;
-        effect.jewel.rotation.y = time * 0.92;
-        effect.jewel.rotation.x = Math.sin(time * 1.2) * 0.16;
-        const positions = effect.sparks.geometry.attributes.position;
-        for (let i = 0; i < sparkSeeds.length; i++) {
-          const seed = sparkSeeds[i];
-          const a = seed.a + time * seed.direction * 0.44;
-          const r = seed.r + Math.sin(time * 3.1 + seed.phase) * 0.08;
-          positions.setXYZ(i, Math.cos(a) * r, 0.12 + Math.abs(Math.sin(time * 2.8 + seed.phase)) * 0.3, Math.sin(a) * r);
-        }
-        positions.needsUpdate = true;
-      }
-    }
 
     return {
       pillars,
@@ -770,7 +711,6 @@
       isBlocked,
       firstHitT,
       landingHeight,
-      update,
       layout: {
         halfX, halfZ, cut,
         spawns: [{ x: -13, z: 0, side: 'cyan' }, { x: 13, z: 0, side: 'magenta' }],
