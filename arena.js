@@ -16,6 +16,25 @@
     const wallColliders = [];
     const effectObjects = [];
     const sparkSeeds = [];
+    const rockGeo = new THREE.DodecahedronGeometry(1, 0);
+    const crystalGeo = new THREE.OctahedronGeometry(0.48, 0);
+    const rockMaterials = [
+      mat(0x39495f, 0.08, 0.9, 0.28),
+      mat(0x4b5a70, 0.12, 0.85, 0.24),
+      mat(0x2c3b50, 0.06, 0.94, 0.22)
+    ];
+    const crystalMaterials = new Map([
+      [CYAN, mat(CYAN, 1.5, 0.24, 0.34)],
+      [PINK, mat(PINK, 1.5, 0.24, 0.34)]
+    ]);
+    const rockInstances = rockMaterials.map(() => []);
+    const crystalInstances = new Map([[CYAN, []], [PINK, []]]);
+    const crackInstances = new Map([
+      [CYAN, { large: [], small: [] }],
+      [PINK, { large: [], small: [] }]
+    ]);
+    const rockDummy = new THREE.Object3D();
+    const crystalDummy = new THREE.Object3D();
 
     const edgePoints = [
       [-halfX + cut, -halfZ], [halfX - cut, -halfZ],
@@ -275,14 +294,6 @@
       const group = new THREE.Group();
       group.position.set(x, 0, z);
       scene.add(group);
-      const rockMaterials = [
-        mat(0x39495f, 0.08, 0.9, 0.28),
-        mat(0x4b5a70, 0.12, 0.85, 0.24),
-        mat(0x2c3b50, 0.06, 0.94, 0.22)
-      ];
-      const rockGeo = new THREE.DodecahedronGeometry(1, 0);
-      const crystalGeo = new THREE.OctahedronGeometry(0.48, 0);
-      const crystalMat = mat(color, 1.5, 0.24, 0.34);
       const rockCount = large ? 7 : 4;
       const spread = large ? 2.18 : 1.34;
       const stoneRadius = large ? 1.05 : 0.7;
@@ -293,24 +304,18 @@
         const localX = Math.cos(angle) * orbit;
         const localZ = Math.sin(angle) * orbit * 0.78;
         const rx = stoneRadius * scale * (0.84 + (i % 3) * 0.12);
-        const mesh = new THREE.Mesh(rockGeo, rockMaterials[(i + seed) % rockMaterials.length]);
-        mesh.position.set(localX, 0.58 * scale + (i % 3) * 0.12 * scale, localZ);
-        mesh.scale.set(rx * 1.15, rx * (0.88 + (i % 2) * 0.24), rx * 0.96);
-        mesh.rotation.set(0.22 * i, angle * 0.55, 0.17 * (i + seed));
-        group.add(mesh);
+        rockDummy.position.set(x + localX, 0.58 * scale + (i % 3) * 0.12 * scale, z + localZ);
+        rockDummy.scale.set(rx * 1.15, rx * (0.88 + (i % 2) * 0.24), rx * 0.96);
+        rockDummy.rotation.set(0.22 * i, angle * 0.55, 0.17 * (i + seed));
+        rockDummy.updateMatrix();
+        rockInstances[(i + seed) % rockMaterials.length].push(rockDummy.matrix.clone());
         const colliderRadius = large ? 1.04 * scale : 0.68 * scale;
         const h = large ? 2.65 : 1.72;
         pillars.push({ x: x + localX, z: z + localZ, r: colliderRadius, h });
         coverTargets.push({ x: x + localX, z: z + localZ, r: colliderRadius });
       }
 
-      const crackMaterial = new THREE.LineBasicMaterial({
-        color,
-        transparent: true,
-        opacity: large ? 0.9 : 0.58,
-        blending: THREE.AdditiveBlending
-      });
-      const cracks = [];
+      const cracks = crackInstances.get(color)[large ? 'large' : 'small'];
       const crackCount = large ? 5 : 3;
       for (let i = 0; i < crackCount; i++) {
         const angle = seed * 0.7 + i * 2.28;
@@ -320,17 +325,16 @@
         cracks.push(x + Math.cos(angle) * startR * scale, lift * scale, z + Math.sin(angle) * startR * scale);
         cracks.push(x + Math.cos(angle + 0.12) * endR * scale, lift * 0.57 * scale, z + Math.sin(angle + 0.12) * endR * scale);
       }
-      addLineSegments(cracks, crackMaterial);
 
       const crystalCount = large ? 3 : 2;
       for (let i = 0; i < crystalCount; i++) {
         const angle = seed * 0.41 + i * Math.PI * 0.92;
         const distance = (large ? 2.5 : 1.55) * scale;
-        const crystal = new THREE.Mesh(crystalGeo, crystalMat);
-        crystal.position.set(Math.cos(angle) * distance, (large ? 1.0 : 0.7) * scale, Math.sin(angle) * distance * 0.8);
-        crystal.scale.set(0.72 * scale, (1.05 + (i % 2) * 0.38) * scale, 0.72 * scale);
-        crystal.rotation.set(0.16, angle, 0.25);
-        group.add(crystal);
+        crystalDummy.position.set(x + Math.cos(angle) * distance, (large ? 1.0 : 0.7) * scale, z + Math.sin(angle) * distance * 0.8);
+        crystalDummy.scale.set(0.72 * scale, (1.05 + (i % 2) * 0.38) * scale, 0.72 * scale);
+        crystalDummy.rotation.set(0.16, angle, 0.25);
+        crystalDummy.updateMatrix();
+        crystalInstances.get(color).push(crystalDummy.matrix.clone());
       }
 
       if (large) {
@@ -351,6 +355,41 @@
         coverTargets.push({ x, z, r: 1.22 });
       }
       return group;
+    }
+
+    function addInstancedFormationMeshes() {
+      for (let materialIndex = 0; materialIndex < rockMaterials.length; materialIndex++) {
+        const matrices = rockInstances[materialIndex];
+        if (!matrices.length) continue;
+        const rocks = new THREE.InstancedMesh(rockGeo, rockMaterials[materialIndex], matrices.length);
+        rocks.instanceMatrix.setUsage(THREE.StaticDrawUsage);
+        matrices.forEach((matrix, index) => rocks.setMatrixAt(index, matrix));
+        rocks.instanceMatrix.needsUpdate = true;
+        scene.add(rocks);
+      }
+
+      for (const color of [CYAN, PINK]) {
+        const matrices = crystalInstances.get(color);
+        if (matrices.length) {
+          const crystals = new THREE.InstancedMesh(crystalGeo, crystalMaterials.get(color), matrices.length);
+          crystals.instanceMatrix.setUsage(THREE.StaticDrawUsage);
+          matrices.forEach((matrix, index) => crystals.setMatrixAt(index, matrix));
+          crystals.instanceMatrix.needsUpdate = true;
+          scene.add(crystals);
+        }
+
+        for (const size of ['large', 'small']) {
+          const points = crackInstances.get(color)[size];
+          if (!points.length) continue;
+          const opacity = size === 'large' ? 0.9 : 0.58;
+          addLineSegments(points, new THREE.LineBasicMaterial({
+            color,
+            transparent: true,
+            opacity,
+            blending: THREE.AdditiveBlending
+          }));
+        }
+      }
     }
 
     function addBarrier(x, z, width, depth, color) {
@@ -526,6 +565,7 @@
       addCrate(p[0] + sx * 2.0, p[1] + sz * 1.75, 1.22, 1.12, 1.18 + (i % 2) * 0.12);
     });
 
+    addInstancedFormationMeshes();
     addSpawnPad(-13.0, CYAN);
     addSpawnPad(13.0, PINK);
     buildEnergyCore();
