@@ -8,13 +8,13 @@ Neon Coliseum é um duelo FPS 3D em uma página HTML com CSS e JavaScript embuti
 
 ## Personagens
 
-Antes da partida, escolha entre Hatsune Miku, Kasane Teto, Steve, Satoru Gojo e Chaves. No modo solo, Miku e Teto enfrentam Steve; Steve enfrenta Miku; Gojo enfrenta Steve. No X1, o Jogador 1 escolhe primeiro e o Jogador 2 pode escolher qualquer um dos outros quatro personagens. A escolha repetida é bloqueada.
+Antes da partida, escolha entre Hatsune Miku, Kasane Teto, Steve, Satoru Gojo e Chaves. No modo solo, o bot é sorteado uniformemente entre todos os personagens cadastrados, exceto o escolhido pelo jogador; não há confrontos fixos. No X1, o Jogador 1 escolhe primeiro e o Jogador 2 pode escolher qualquer um dos outros quatro personagens. A escolha repetida é bloqueada.
 
 - **Hatsune Miku — Pulso Harmônico:** recupera 18 pontos de vida. Recarga de 18 segundos. Ative com `Q` no PC ou pelo botão **CURAR** no celular.
 - **Kasane Teto — Carga Carmesim:** prepara o próximo tiro para causar 20 de dano em vez de 12. O projétil e o canhão da Teto usam tons vermelhos. Recarga de 12 segundos. Ative com `Q` ou pelo botão **CARGA** no celular.
 - **Steve — Flecha Reforçada:** dispara a flecha 3D enviada e prepara um próximo tiro com 20 de dano em vez de 12. O canhão é substituído por um arco 3D criado com geometria leve no próprio jogo; o arco recua e volta ao disparar. A flecha tem textura pixelada gerada no runtime. A bola de fogo especial existente não foi alterada.
 - **Satoru Gojo — Infinito:** bloqueia dano por 3 segundos, com recarga de 20 segundos. O bot Gojo também pode ativá-lo quando detecta projéteis próximos. Apenas Gojo usa o Vazio Roxo como finalização.
-- **Chaves — Martelo Clássico:** quando o rival estiver com 15 HP ou menos, pressione `Q` ou `R` (ou toque no botão de finalização no celular) para uma cinemática em terceira pessoa em que ele arremessa um martelo vermelho e amarelo procedural. O martelo é apenas visual e não altera hitboxes ou dano fora da finalização.
+- **Chaves — Lanche de Velocidade:** o ataque básico usa o sanduíche GLB enviado como arma visual e projétil arremessado. Com `Q`, Chaves come um sanduíche e recebe +40% de velocidade por 10 segundos; recarga de 18 segundos. Quando o rival estiver com 15 HP ou menos, `R` (ou o botão de finalização no celular) aciona a cinemática em terceira pessoa do martelo vermelho e amarelo. O martelo é apenas visual e não altera hitboxes ou dano fora da finalização.
 
 O Steve usa o GLB rigado enviado. Ele tem 24 juntas, mas não traz clipes de animação: a caminhada usa poses procedurais nas pernas e uma oscilação vertical pequena, sem deslocar o visual para longe da raiz lógica. A tentativa de animar os braços para o disparo foi descartada por deformar o modelo; o disparo usa o recuo do arco e projétil separado. Arco, projéteis e visual não definem a hitbox.
 
@@ -30,7 +30,7 @@ O modelo-base rigado da Miku é [“Miku Hatsune - VOCALOID - RIGGED”](https:/
 
 ## Como jogar solo
 
-Mantenha `index.html`, `duelo-neon.html`, `arena.js`, `satoru_gojo.glb`, `satoru_gojo_portrait.png`, `miku_vocaloid_animated.glb`, `kasane_teto_psp_optimized.glb`, `minecraft_steve_optimized_1024.glb`, `minecraft_arrow.glb`, `chaves.glb` e os retratos PNG na mesma pasta. Mantenha também `assets/audio/menu_theme.mp3` e `assets/audio/battle_theme.mp3`. `duelo-neon.html` é a página alternativa espelhada de `index.html`. Preserve os GLBs originais enviados sem alterações; a variante anterior `kasane_teto_optimized_512.glb` continua preservada, mas o jogo agora carrega a Teto rigada.
+Mantenha `index.html`, `duelo-neon.html`, `arena.js`, `satoru_gojo.glb`, `satoru_gojo_portrait.png`, `miku_vocaloid_animated.glb`, `kasane_teto_psp_optimized.glb`, `minecraft_steve_optimized_1024.glb`, `minecraft_arrow.glb`, `chaves.glb`, `chaves_sanduiche.glb` e os retratos PNG na mesma pasta. Mantenha também `assets/audio/menu_theme.mp3` e `assets/audio/battle_theme.mp3`. `duelo-neon.html` é a página alternativa espelhada de `index.html`. Preserve os GLBs originais enviados sem alterações; a variante anterior `kasane_teto_optimized_512.glb` continua preservada, mas o jogo agora carrega a Teto rigada.
 
 Com internet, sirva a pasta por HTTP:
 
@@ -63,7 +63,7 @@ No computador:
 - Mouse: mirar com cursor capturado e oculto; clique esquerdo: um tiro
 - `T`: um tiro pelo teclado
 - Mouse, `T` e botão touch compartilham cooldown de 0,45 s, igual para Miku, Teto e Steve. Segurar os controles não repete o disparo.
-- `Q`: habilidade especial (para Chaves, finalização com martelo quando o rival estiver com 15 HP ou menos)
+- `Q`: habilidade especial; para Chaves, comer o sanduíche e ganhar velocidade por 10 s
 - E ou F: ataque corpo a corpo
 - `1`, `2`, `3` e `4`: usar cartas
 - `R`: finalizar quando disponível
@@ -95,7 +95,7 @@ O GLB rigado enviado da Teto foi mantido intacto. A cópia ativa usa Meshopt e q
 
 ## Testes
 
-Testes automatizados em Chromium confirmaram as cinco opções da seleção solo, incluindo Chaves, e o cálculo dinâmico de 25% para cada rival restante. O GLB da flecha retornou HTTP 200. Um disparo real do Steve e um disparo de teste atingiram o rival; a hitbox continuou causando dano mesmo com o visual do personagem oculto. A emulação touch no perfil 390 × 844 acionou o botão de tiro e criou o projétil. Os testes Chromium passaram sem exceções JavaScript. Na integração do Gojo, Chromium carregou o GLB animado, confirmou que Infinito bloqueia dano durante o efeito e que o dano volta após a expiração; o Vazio Roxo terminou a partida com o modelo Gojo na cena, enquanto Miku, Teto e Steve iniciaram a finalização padrão. No perfil touch 390 × 844, apareceram as cinco cartas e o botão de confirmação ficou acessível.
+Testes automatizados em Chromium confirmaram as cinco opções da seleção solo, incluindo Chaves, e o cálculo dinâmico de 25% para cada rival restante. O GLB da flecha retornou HTTP 200. Um disparo real do Steve e um disparo de teste atingiram o rival; a hitbox continuou causando dano mesmo com o visual do personagem oculto. A emulação touch no perfil 390 × 844 acionou o botão de tiro e criou o projétil. Os testes Chromium passaram sem exceções JavaScript. Na integração do Gojo, Chromium carregou o GLB animado, confirmou que Infinito bloqueia dano durante o efeito e que o dano volta após a expiração; o Vazio Roxo terminou a partida com o modelo Gojo na cena, enquanto Miku, Teto e Steve iniciaram a finalização padrão. No perfil touch 390 × 844, apareceram as cinco cartas e o botão de confirmação ficou acessível. Nesta atualização, Chromium verificou o carregamento do GLB do sanduíche, sua exibição como arma do jogador, a animação/contagem do especial e o uso da tecla `T` para o ataque básico; o arquivo do modelo retornou HTTP 200.
 
 Testes de áudio em Chromium desktop e na emulação móvel confirmaram HTTP 200 para os dois arquivos, ausência de reprodução antes do primeiro gesto, troca menu → partida → menu e funcionamento do botão de silêncio.
 
